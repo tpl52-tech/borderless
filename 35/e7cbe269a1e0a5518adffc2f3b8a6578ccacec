@@ -1,0 +1,30 @@
+test/policy.test.ts
+  s_f886107c14c3a3::t_b07c3ddd44f8bc 11
+test/autonomy-keys.test.ts
+  s_f886107c14c3a3::t_3a68a2a72321d9 9
+test/work-item.test.ts
+  s_f886107c14c3a3::t_73e8eb25dc4a69 13
+test/actuator.test.ts
+  s_f886107c14c3a3::t_e3d460030f06ed 20
+src/daemon/store.ts
+  s_f886107c14c3a3::t_96a49567dbbc97 883
+  s_f886107c14c3a3::t_5717834b319ce7 902
+test/focus.test.ts
+  s_f886107c14c3a3::t_1a062ff78efcd0 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "35e7cbe269a1e0a5518adffc2f3b8a6578ccacec",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

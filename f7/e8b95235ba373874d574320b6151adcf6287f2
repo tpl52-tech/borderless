@@ -1,0 +1,22 @@
+src/daemon/github.ts
+  s_f886107c14c3a3::t_5f33177fbd10d3 17
+  s_f886107c14c3a3::t_1e2a5e2909f469 21
+test/pr-derive.test.ts
+  s_f886107c14c3a3::t_d13406eefbcd8e 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f7e8b95235ba373874d574320b6151adcf6287f2",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+src/daemon/autonomy/actuator.ts
+  s_f886107c14c3a3::t_d5dafaa587fc1b 58,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d280145a752d5a800e8f7a9a5a3fc8827c25901c",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

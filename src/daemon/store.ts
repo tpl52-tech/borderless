@@ -90,6 +90,13 @@ export const MIGRATIONS: string[] = [
     head_sha                 TEXT,
     head_committed_at        INTEGER,
     head_observed_at         INTEGER,                -- first time WE saw this head
+    codex_state              TEXT,
+    codex_reviewed_sha       TEXT,
+    cto_state                TEXT,
+    cto_reviewed_at          INTEGER,
+    cto_reviewed_sha         TEXT,
+    review_bot_state         TEXT,
+    review_bot_at            INTEGER,
     thermo_grade             TEXT,                   -- NULL = never graded = blocker
     thermo_cycles            INTEGER NOT NULL DEFAULT 0,
     greenlight_state         TEXT NOT NULL DEFAULT 'absent',
@@ -542,17 +549,11 @@ export class Store extends SweepJobStore {
   }
 
   /**
-   * Insert or update a work item, keyed by UNIQUE(session_id, external_key). Sets head_observed_at the
-   * first time a new head_sha is seen (§6). Returns the row.
+   * Insert or update a work item, keyed by UNIQUE(session_id, external_key). Returns the row.
    */
   upsertWorkItem(input: { sessionId: string; kind: WorkItemKind; externalKey: string } & Partial<WorkItem>): WorkItem {
     const now = Date.now();
     const existing = this.getWorkItem(input.sessionId, input.externalKey);
-
-    let headObservedAt = existing?.headObservedAt ?? null;
-    if (input.headSha !== undefined && (!existing || existing.headSha !== input.headSha)) {
-      headObservedAt = now;
-    }
 
     if (!existing) {
       this.db.run(
@@ -566,13 +567,13 @@ export class Store extends SweepJobStore {
     }
 
     const id = (existing?.id) ?? (this.getWorkItem(input.sessionId, input.externalKey)!.id);
-    this.applyWorkItemUpdate(id, input, headObservedAt, now);
+    this.applyWorkItemUpdate(id, input, now);
     return this.getWorkItemById(id)!;
   }
 
-  private applyWorkItemUpdate(id: string, input: Partial<WorkItem>, headObservedAt: number | null, now: number): void {
-    const sets: string[] = ["updated_at = ?", "last_polled_at = ?", "head_observed_at = ?"];
-    const vals: unknown[] = [now, now, headObservedAt];
+  private applyWorkItemUpdate(id: string, input: Partial<WorkItem>, now: number): void {
+    const sets: string[] = ["updated_at = ?", "last_polled_at = ?"];
+    const vals: unknown[] = [now, now];
     for (const [key, spec] of Object.entries(WI_MAP)) {
       const v = (input as Record<string, unknown>)[key];
       if (v === undefined) continue;
@@ -899,7 +900,7 @@ function rowToWorkItem(r: Row): WorkItem {
     lifecycle: r.lifecycle as WorkItemLifecycle, prState: r.pr_state, isDraft: b(r.is_draft),
     ciState: r.ci_state, failedChecks: parseJsonArr(r.failed_checks), reviewState: r.review_state,
     mergeable: r.mergeable, headSha: r.head_sha, headCommittedAt: r.head_committed_at,
-    headObservedAt: r.head_observed_at, thermoGrade: r.thermo_grade,
+    thermoGrade: r.thermo_grade,
     thermoCycles: r.thermo_cycles, greenlightState: r.greenlight_state,
     unresolvedComments: r.unresolved_comments, operatorAckedAt: r.operator_acked_at,
     outstandingReviewerTags: parseJsonArr(r.outstanding_reviewer_tags), tickets: parseJsonArr(r.tickets),

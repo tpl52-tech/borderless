@@ -8,7 +8,7 @@ function item(over: Partial<WorkItem> = {}): WorkItem {
   return {
     id: "w", sessionId: "s", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1, url: "u", title: "t",
     branch: "b", lifecycle: "active", prState: "OPEN", isDraft: false, ciState: "success", failedChecks: [],
-    reviewState: null, mergeable: "MERGEABLE", headSha: HEAD, headCommittedAt: 800, headObservedAt: 800,
+    reviewState: null, mergeable: "MERGEABLE", headSha: HEAD, headCommittedAt: 800,
     thermoGrade: "A", thermoCycles: 0, greenlightState: "converged",
     unresolvedComments: 0, operatorAckedAt: null, outstandingReviewerTags: [], tickets: [], source: "auto",
     createdAt: 0, updatedAt: 0, remoteUpdatedAt: 0, retiredAt: null, lastPolledAt: 0, ...over,
@@ -60,15 +60,15 @@ describe("policy rule table (design §13.4)", () => {
     expect(r.message).toContain("THERMO GRADE");
   });
 
-  test("rule 7: a clean, grade-A PR is ready to merge", () => {
-    const r = decide(inputs());
+  test("rule 5.5 terminates at the cycle cap: grade C at the cap falls through to ready-to-merge", () => {
+    const r = decide(inputs({ item: item({ thermoGrade: "C", thermoCycles: 3 }) }));
     expect(r.decision).toBe("alert-human");
     expect(r.reason).toBe("ready to merge");
   });
 
-  test("rule 9: a persistent phantom CI failure past the stall window -> stalled", () => {
-    const r = decide(inputs({ item: item({ ciState: "failure", failedChecks: [] }), badStateSince: 0 }));
+  test("rule 7: a clean, grade-A PR is ready to merge", () => {
+    const r = decide(inputs());
     expect(r.decision).toBe("alert-human");
-    expect(r.reason).toBe("stalled");
+    expect(r.reason).toBe("ready to merge");
   });
 });

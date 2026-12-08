@@ -21,7 +21,6 @@ import type { NudgeDelivery } from "../nudge/index.ts";
 import { paths } from "../../shared/paths.ts";
 import { BUILTIN_DEFAULTS, type OperatorConfigLite } from "../../shared/config.ts";
 import { actingAllowed, parseExtensionDeadline, type WindowConfig } from "../../shared/autonomy-window.ts";
-import { selectProfile } from "../../shared/profile.ts";
 import { badStanding } from "../../shared/focus.ts";
 import type { WorkItem, SessionStatus, AlertKind } from "../../shared/types.ts";
 
@@ -131,10 +130,8 @@ export function startAutonomy(deps: AutonomyDeps): AutonomyEngine {
     }
     if (result.decision === "none") return;
 
-    const repo = selectProfile(deps.operatorConfig.profiles, { explicitId: session.profileId })?.repo
-      ?? deps.operatorConfig.repo ?? item.repo ?? undefined;
     await actuator.act(result, {
-      item, session, repo: repo ?? undefined,
+      item, session,
       ownsSession: !deps.config.locations || deps.config.locations.has(session.location),
       killed: killed(),
       withinWindowNow: actingAllowed(now(), windowCfg, extension()),

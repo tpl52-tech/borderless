@@ -140,11 +140,8 @@ export function decide(inputs: PolicyInputs): PolicyResult {
     return { decision: "alert-human", dedupeKey: `ready-to-merge:${item.externalKey}:${item.remoteUpdatedAt}:${item.unresolvedComments}`, reason: "ready to merge" };
   }
 
-  // Rule 9 — stalled (transition-stamped clock, fixing the §21 gap).
-  if (item.ciState === "failure" &&
-      inputs.badStateSince != null && now - inputs.badStateSince >= THRESHOLDS.stallMs) {
-    return { decision: "alert-human", dedupeKey: `stalled:${item.externalKey}:${item.headSha}`, reason: "stalled" };
-  }
-
+  // (The former standalone "stalled" rule is gone: once a CI failure sets badStateSince it also puts the
+  // item in bad standing, so the fault rules above emit the stall alert first. The agent-handling branch
+  // of those rules is the only reachable path to a stall alert now.)
   return none("nothing to do");
 }

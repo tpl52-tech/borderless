@@ -76,7 +76,6 @@ export interface Actuator {
 export interface ActCtx {
   item: WorkItem;
   session: Session;
-  repo?: string;
   ownsSession: boolean;
   killed: boolean;
   withinWindowNow: boolean;

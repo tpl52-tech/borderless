@@ -52,16 +52,6 @@ export function prDetailArgs(repo: string, number: number): string[] {
   ];
 }
 
-/** `gh` args to request a reviewer (design §12.5). */
-export function requestReviewerArgs(repo: string, number: number, reviewer: string): string[] {
-  return ["pr", "edit", String(number), "--repo", repo, "--add-reviewer", reviewer];
-}
-
-/** `gh` args to post a PR comment (design §12.5). */
-export function commentArgs(repo: string, number: number, body: string): string[] {
-  return ["pr", "comment", String(number), "--repo", repo, "--body", body];
-}
-
 /** `gh` args to merge a PR (squash by default, design §12.5). */
 export function mergeArgs(repo: string, number: number, method: "squash" | "merge" | "rebase" = "squash"): string[] {
   return ["pr", "merge", String(number), "--repo", repo, `--${method}`];

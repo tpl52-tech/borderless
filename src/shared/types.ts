@@ -138,8 +138,6 @@ export interface WorkItem {
 
   headSha: string | null;
   headCommittedAt: EpochMs | null;
-  /** first time WE saw this head. */
-  headObservedAt: EpochMs | null;
 
   /** nullable; null = never graded = blocker. */
   thermoGrade: ThermoGrade | null;

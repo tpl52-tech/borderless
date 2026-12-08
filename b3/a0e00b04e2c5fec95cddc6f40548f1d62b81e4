@@ -1,0 +1,89 @@
+src/shared/profile.ts
+  s_f886107c14c3a3::t_0c8f3c7ba8e326 30-31
+test/profile.test.ts
+  s_f886107c14c3a3::t_40e6b7aa327dda 3
+src/daemon/pr-derive.ts
+  s_f886107c14c3a3::t_f001783a85ee56 7-8,11
+  s_f886107c14c3a3::t_fb02acf480d90c 126,133
+test/autonomy-keys.test.ts
+  s_f886107c14c3a3::t_65d96ba57084bd 10,24-25
+src/daemon/autonomy/config.ts
+  s_f886107c14c3a3::t_a3ce6d74e1112b 5-7,14,19
+src/shared/focus.ts
+  s_f886107c14c3a3::t_c547ab13f246fb 5,27-28,38,42-43,45,50,67,71
+test/work-item.test.ts
+  s_f886107c14c3a3::t_5df2afb83efa7a 14
+src/daemon/autonomy/actuator.ts
+  s_f886107c14c3a3::t_3e4b4ddf3e3ab6 23
+  s_f886107c14c3a3::t_1f48720aab16e8 56,60
+  s_f886107c14c3a3::t_3a9bbe5d6603b1 116,118-119
+test/actuator.test.ts
+  s_f886107c14c3a3::t_a568171d2198b3 57
+  s_f886107c14c3a3::t_e407f296cdfe16 11
+  s_f886107c14c3a3::t_604592ea889f68 81
+  s_f886107c14c3a3::t_edfdb44b5ebac3 21
+test/pr-derive.test.ts
+  s_f886107c14c3a3::t_baa07c7677dd5c 45,47,64,67,69,71
+src/daemon/autonomy/policy.ts
+  s_f886107c14c3a3::t_09e581ffde371e 16
+  s_f886107c14c3a3::t_0b235c51233020 129-131
+  s_f886107c14c3a3::t_79d8ecdf201314 75,95,105,138-139,143
+src/client/index.tsx
+  s_f886107c14c3a3::t_c762230db9a905 115
+  s_f886107c14c3a3::t_db50a7dd11f508 19
+src/client/dashboard.tsx
+  s_f886107c14c3a3::t_b476910e1b647e 10,14
+src/daemon/store.ts
+  s_f886107c14c3a3::t_4190daf2a9afcd 546
+  s_f886107c14c3a3::t_aefb5f963d1a56 902
+src/daemon/monitors/work-item.ts
+  s_f886107c14c3a3::t_a9ca3f97b741f1 100
+  s_f886107c14c3a3::t_3173d88d5c47bf 87
+  s_f886107c14c3a3::t_cf1949432dd0c8 17
+  s_f886107c14c3a3::t_6e1182b616a77a 83
+test/focus.test.ts
+  s_f886107c14c3a3::t_f94b8586ca5485 3,14,31-32,36-39,42-45,51-54,58-59
+src/shared/ticket.ts
+  s_f886107c14c3a3::t_4264a0aa795a62 87
+  s_f886107c14c3a3::t_0460b92b0bc5e6 70
+test/autonomy-store.test.ts
+  s_f886107c14c3a3::t_91af4c3d6e3ee1 31
+  s_f886107c14c3a3::t_57772318fbadf2 19-20
+src/daemon/autonomy/index.ts
+  s_f886107c14c3a3::t_e7190be30d4745 24,26
+  s_f886107c14c3a3::t_d5436b79814127 60
+  s_f886107c14c3a3::t_7bcc77e0db8128 111-112,116
+src/daemon/github.ts
+  s_f886107c14c3a3::t_ee5dd399dfbc1d 55,60
+test/autonomy-config.test.ts
+  s_f886107c14c3a3::t_ec517078561653 16,18
+test/autonomy-loop.test.ts
+  s_f886107c14c3a3::t_70df0b7ff9d5cd 24
+test/ticket.test.ts
+  s_f886107c14c3a3::t_eb7c6598e82096 36-37,42,46
+test/policy.test.ts
+  s_f886107c14c3a3::t_e3c7d06e68f588 12,30-32,42,48-49,57-58,60,63-66,69-70,72
+src/daemon/autonomy/keys.ts
+  s_f886107c14c3a3::t_c662676561c1d7 12,21
+src/shared/types.ts
+  s_f886107c14c3a3::t_2dbb78d32aec96 141
+src/daemon/session-manager.ts
+  s_f886107c14c3a3::t_9ce73aea38c0ee 182
+  s_f886107c14c3a3::t_b56726bab42a1b 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b3a0e00b04e2c5fec95cddc6f40548f1d62b81e4",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

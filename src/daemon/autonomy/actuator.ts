@@ -18,11 +18,6 @@ export const PER_SESSION_NUDGES_PER_HOUR = 3;
 export const COOLDOWN_MS = 20 * 60 * 1000;
 export const HOUR_MS = 60 * 60 * 1000;
 
-/** Actions delivered by TYPING into the agent (the nudge dependency). */
-export const NUDGE_TRANSPORT = new Set<AutonomyDecision>([
-  "nudge-agent", "thermo-regrade",
-]);
-
 export type GateOutcome =
   | { outcome: "deliver" }
   | { outcome: "dry-run" }
@@ -60,10 +55,10 @@ export function checkGates(result: PolicyResult, session: Session, item: WorkIte
   if (store.countActed(now - HOUR_MS, { externalKey: item.externalKey }) >= PER_ITEM_LIMIT_PER_HOUR) {
     return blocked("rate-item");                                                     // 11
   }
-  if (NUDGE_TRANSPORT.has(a) && store.countActed(now - HOUR_MS, { sessionId: session.id }) >= PER_SESSION_NUDGES_PER_HOUR) {
+  if (store.countActed(now - HOUR_MS, { sessionId: session.id }) >= PER_SESSION_NUDGES_PER_HOUR) {
     return blocked("rate-session-nudges");                                           // 12
   }
-  if (NUDGE_TRANSPORT.has(a) && d.queueFull) return blocked("queue-full");           // 13
+  if (d.queueFull) return blocked("queue-full");                                     // 13
   if (!d.stillJustified) return blocked("freshness");                                // 14
   if (d.config.dryRun) return { outcome: "dry-run" };                               // 15
   return { outcome: "deliver" };

@@ -133,7 +133,6 @@ export interface WorkItem {
   isDraft: boolean;
   ciState: CiState | null;
   failedChecks: string[]; // JSON; only non-ignored failures
-  reviewState: string | null;
   mergeable: string | null; // GitHub's MERGEABLE | CONFLICTING | UNKNOWN
 
   headSha: string | null;

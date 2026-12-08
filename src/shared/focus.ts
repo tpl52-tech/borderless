@@ -15,11 +15,7 @@ export type WorkItemFocus =
 
 export type SessionFocus = "planning" | "needs-attention" | "working";
 
-export interface FocusOptions {
-  /** grace after GitHub silence before a bad-standing PR is "needs attention" (default 20 min). */
-  githubSilenceGraceMs?: number;
-}
-
+/** grace after GitHub silence before a bad-standing PR is "needs attention". */
 const GITHUB_SILENCE_GRACE_MS = 20 * 60 * 1000;
 
 /**
@@ -54,15 +50,13 @@ export function isReadyToMerge(item: WorkItem): boolean {
 export function classifyWorkItem(
   item: WorkItem,
   now: number,
-  opts: FocusOptions = {},
 ): WorkItemFocus {
   if (item.kind !== "pr" || item.lifecycle !== "active" || item.prState !== "OPEN" || item.isDraft) {
     return "in-progress";
   }
   if (badStanding(item)) {
-    const silence = opts.githubSilenceGraceMs ?? GITHUB_SILENCE_GRACE_MS;
     const quietSince = item.remoteUpdatedAt ?? item.updatedAt;
-    return now - quietSince >= silence ? "needs-attention" : "in-progress";
+    return now - quietSince >= GITHUB_SILENCE_GRACE_MS ? "needs-attention" : "in-progress";
   }
   if (isReadyToMerge(item)) {
     const finalReady =

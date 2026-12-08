@@ -10,7 +10,7 @@ function wi(over: Partial<WorkItem>): WorkItem {
   return {
     id: "w", sessionId: "s", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1, url: null,
     title: null, branch: null, lifecycle: "active", prState: "OPEN", isDraft: false, ciState: null,
-    failedChecks: [], reviewState: null, mergeable: null, headSha: null,
+    failedChecks: [], mergeable: null, headSha: null,
     thermoGrade: null, thermoCycles: 0,
     greenlightState: "absent", unresolvedComments: 0, operatorAckedAt: null, outstandingReviewerTags: [],
     tickets: [], source: "auto", createdAt: 0, updatedAt: 0, remoteUpdatedAt: null, retiredAt: null,

@@ -1,0 +1,33 @@
+test/policy.test.ts
+  s_f886107c14c3a3::t_12c41699633152 11
+src/daemon/store.ts
+  s_f886107c14c3a3::t_080e4da69f824b 882
+  s_f886107c14c3a3::t_196ddc50eabb2e 901
+src/shared/focus.ts
+  s_f886107c14c3a3::t_15f82640220490 18
+  s_f886107c14c3a3::t_9fde2ca9bebb18 59
+test/actuator.test.ts
+  s_f886107c14c3a3::t_3a7cc35a6475de 20
+test/work-item.test.ts
+  s_f886107c14c3a3::t_bfc7d38132c00c 13
+test/focus.test.ts
+  s_f886107c14c3a3::t_69bfb1769479f7 13
+test/autonomy-keys.test.ts
+  s_f886107c14c3a3::t_5db0474bee26b8 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7eb4d0b370d98fae61026c286ba3a8c329c5f582",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

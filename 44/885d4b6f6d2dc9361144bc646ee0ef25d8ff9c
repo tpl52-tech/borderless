@@ -1,0 +1,24 @@
+src/daemon/index.ts
+  s_f886107c14c3a3::t_deda426b44bfb2 124
+test/autonomy-loop.test.ts
+  s_f886107c14c3a3::t_f41aed9072d042 60
+  s_f886107c14c3a3::t_55c07e9166142f 33
+src/daemon/autonomy/index.ts
+  s_f886107c14c3a3::t_dc360cd6315a17 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44885d4b6f6d2dc9361144bc646ee0ef25d8ff9c",
+  "prompts": {},
+  "sessions": {
+    "s_f886107c14c3a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da1e1a35-aa9e-4ff0-ae77-a8fb27098105",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Tess (Hyunsuh) Lee <tpl52@cornell.edu>"
+    }
+  }
+}

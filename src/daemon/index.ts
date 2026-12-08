@@ -121,7 +121,7 @@ export function startDaemon(home = stateHome()): Daemon {
 
   const autonomyConfig = parseAutonomyConfig();
   const autonomy = startAutonomy({
-    store, tracker, nudge, config: autonomyConfig, operatorConfig: config, home,
+    store, tracker, nudge, config: autonomyConfig, home,
     emit: () => server.broadcast({ type: "autonomy.acted", data: {} }),
   });
 

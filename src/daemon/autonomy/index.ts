@@ -19,7 +19,7 @@ import type { Store } from "../store.ts";
 import type { StatusTracker } from "../monitors/status.ts";
 import type { NudgeDelivery } from "../nudge/index.ts";
 import { paths } from "../../shared/paths.ts";
-import { BUILTIN_DEFAULTS, type OperatorConfigLite } from "../../shared/config.ts";
+import { BUILTIN_DEFAULTS } from "../../shared/config.ts";
 import { actingAllowed, parseExtensionDeadline, type WindowConfig } from "../../shared/autonomy-window.ts";
 import { badStanding } from "../../shared/focus.ts";
 import type { WorkItem, SessionStatus, AlertKind } from "../../shared/types.ts";
@@ -50,7 +50,6 @@ export interface AutonomyDeps {
   tracker: StatusTracker;
   nudge: NudgeDelivery;
   config: AutonomyConfig;
-  operatorConfig: OperatorConfigLite;
   home: string;
   emit: () => void; // autonomy.acted
   now?: () => number;

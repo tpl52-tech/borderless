@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { startAutonomy } from "../src/daemon/autonomy/index.ts";
 import { nudgeKey } from "../src/daemon/autonomy/keys.ts";
 import { Store } from "../src/daemon/store.ts";
-import { defaultOperatorConfig } from "../src/shared/config.ts";
 import type { StatusTracker } from "../src/daemon/monitors/status.ts";
 import type { NudgeDelivery } from "../src/daemon/nudge/index.ts";
 
@@ -31,7 +30,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const engine = startAutonomy({
       store, tracker, nudge,
       config: { enabled: true, actions: new Set(["nudge-agent"]), dryRun: false, always: true, sessions: null, locations: null },
-      operatorConfig: defaultOperatorConfig(), home,
+      home,
       emit: () => {},
     });
     await engine.tickNow();
@@ -58,7 +57,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const engine = startAutonomy({
       store, tracker, nudge,
       config: { enabled: true, actions: new Set(["nudge-agent"]), dryRun: true, always: true, sessions: null, locations: null },
-      operatorConfig: defaultOperatorConfig(), home, emit: () => {},
+      home, emit: () => {},
     });
     await engine.tickNow();
     engine.stop();

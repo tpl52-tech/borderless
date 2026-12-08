@@ -137,7 +137,6 @@ export interface WorkItem {
   mergeable: string | null; // GitHub's MERGEABLE | CONFLICTING | UNKNOWN
 
   headSha: string | null;
-  headCommittedAt: EpochMs | null;
 
   /** nullable; null = never graded = blocker. */
   thermoGrade: ThermoGrade | null;

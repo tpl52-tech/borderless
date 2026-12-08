@@ -24,7 +24,6 @@ export interface DerivedPr {
   branch: string;
   mergeable: string;
   headSha: string | null;
-  headCommittedAt: number | null;
   ciState: CiState;
   failedChecks: string[];
   greenlightState: GreenlightState;
@@ -115,7 +114,6 @@ export function deriveUnresolved(pr: Any): number {
 export function deriveStates(pr: Any, cfg: DeriveConfig): DerivedPr {
   const commit = nodes(pr.commits).at(-1)?.commit;
   const headSha = commit?.oid ?? null;
-  const headCommittedAt = ts(commit?.committedDate);
 
   const comments = nodes(pr.comments);
   const ci = deriveCi(pr, cfg);
@@ -142,7 +140,6 @@ export function deriveStates(pr: Any, cfg: DeriveConfig): DerivedPr {
     branch: String(pr.headRefName ?? ""),
     mergeable: String(pr.mergeable ?? "UNKNOWN"),
     headSha,
-    headCommittedAt,
     ...ci,
     greenlightState: deriveGreenlight(pr, cfg),
     ...thermo,

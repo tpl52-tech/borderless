@@ -14,11 +14,11 @@ export const PR_DETAIL_QUERY = `
 query($owner:String!,$name:String!,$number:Int!){
   repository(owner:$owner,name:$name){
     pullRequest(number:$number){
-      number title url state isDraft mergedAt closedAt updatedAt headRefName body reviewDecision mergeable
+      number title url state isDraft mergedAt closedAt updatedAt headRefName body mergeable
       reviewRequests(first:10){ totalCount nodes{ requestedReviewer{ __typename ... on User{login} ... on Bot{login} } } }
       comments(last:30){ totalCount nodes{ author{login} body createdAt } }
       reviewThreads(first:50){ totalCount nodes{ isResolved } }
-      commits(last:1){ nodes{ commit{ oid committedDate } } }
+      commits(last:1){ nodes{ commit{ oid } } }
       statusCheckRollup: commits(last:1){ nodes{ commit{ statusCheckRollup{ state
         contexts(first:100){ nodes{ __typename
           ... on CheckRun{ name status conclusion }

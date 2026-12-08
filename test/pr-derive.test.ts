@@ -10,7 +10,7 @@ function basePr(over: Record<string, any> = {}): Record<string, any> {
   return {
     number: 1, title: "Fix", url: "u", state: "OPEN", isDraft: false,
     updatedAt: "2026-01-01T00:00:00Z", headRefName: "me/HOS-1", mergeable: "MERGEABLE",
-    commits: { nodes: [{ commit: { oid: HEAD, committedDate: "2026-01-01T00:00:00Z" } }] },
+    commits: { nodes: [{ commit: { oid: HEAD } }] },
     reviewRequests: { totalCount: 0, nodes: [] },
     comments: { totalCount: 0, nodes: [] },
     reviewThreads: { totalCount: 0, nodes: [] },

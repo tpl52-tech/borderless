@@ -1,6 +1,6 @@
 import { test, expect, describe } from "bun:test";
 import {
-  normalizeProfiles, selectProfile, resolveCwd, profileIdFromRepo, DEFAULT_REVIEW_POLICY,
+  normalizeProfiles, selectProfile, resolveCwd, profileIdFromRepo,
   type Profile,
 } from "../src/shared/profile.ts";
 
@@ -10,12 +10,6 @@ describe("normalizeProfiles (design §4.3)", () => {
     expect(p!.id).toBe("elomi-inc-dorsia-monorepo");
     expect(p!.defaultBranch).toBe("main");
     expect(p!.ticketProvider).toBe("linear");
-    expect(p!.reviewPolicy).toEqual(DEFAULT_REVIEW_POLICY);
-  });
-
-  test("merges a partial review policy over the defaults", () => {
-    const [p] = normalizeProfiles([{ repo: "o/r", reviewPolicy: { cto: false } as any }]);
-    expect(p!.reviewPolicy).toEqual({ ...DEFAULT_REVIEW_POLICY, cto: false });
   });
 
   test("throws on duplicate ids and on reserved `legacy`", () => {
@@ -57,7 +51,6 @@ describe("selectProfile (design §4.3)", () => {
 describe("resolveCwd (design §4.3)", () => {
   const base: Profile = {
     id: "org-a", repo: "org/a", defaultBranch: "main", ticketProvider: "linear",
-    reviewPolicy: DEFAULT_REVIEW_POLICY,
   };
   test("local: localCwd else <stateDir>/repos/<id>", () => {
     expect(resolveCwd(base, "local", "/state")).toBe("/state/repos/org-a");

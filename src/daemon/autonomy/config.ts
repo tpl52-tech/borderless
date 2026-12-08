@@ -2,22 +2,21 @@
  * Autonomy env config (design §13.6). Runtime authority is environment-only ON PURPOSE — "install the
  * daemon" and "let it act" are separate decisions.
  *
- * AO_AUTONOMY=1 enables EXACTLY nudge-agent, request-codex, review-bot-followups, cto-review-followups
- * (worst case stays inside the PR/agent pair). Anything else is a comma list; request-cto, cto-followups,
- * cto-review-delay-nudge, thermo-regrade must be NAMED (they spend a human's time, open tickets, or jump
- * queues). Config is read once per process; the kill switch and extension file are read LIVE.
+ * AO_AUTONOMY=1 enables EXACTLY nudge-agent (worst case stays inside the PR/agent pair). Anything else
+ * is a comma list; thermo-regrade must be NAMED (it jumps the agent's queue). Config is read once per
+ * process; the kill switch and extension file are read LIVE.
  */
 
 import type { AutonomyDecision, Location } from "../../shared/types.ts";
 
 /** The set AO_AUTONOMY=1 turns on (design §13.6). */
 export const SAFE_ACTIONS: AutonomyDecision[] = [
-  "nudge-agent", "request-codex", "review-bot-followups", "cto-review-followups",
+  "nudge-agent",
 ];
 
 /** Actions that must be explicitly named — never enabled by `=1` (design §13.6). */
 export const NAMED_ONLY_ACTIONS: AutonomyDecision[] = [
-  "request-cto", "cto-followups", "cto-review-delay-nudge", "thermo-regrade",
+  "thermo-regrade",
 ];
 
 export interface AutonomyConfig {

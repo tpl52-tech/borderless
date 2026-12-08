@@ -8,8 +8,7 @@ import type { NudgeDelivery } from "../src/daemon/nudge/index.ts";
 import type { WorkItem, Session, AutonomyDecision } from "../src/shared/types.ts";
 
 const ALL: AutonomyDecision[] = [
-  "nudge-agent", "request-codex", "request-cto", "cto-review-delay-nudge", "cto-followups",
-  "thermo-regrade", "review-bot-followups", "cto-review-followups",
+  "nudge-agent", "thermo-regrade",
 ];
 const config = (): AutonomyConfig =>
   ({ enabled: true, actions: new Set(ALL), dryRun: false, always: true, sessions: null, locations: null });
@@ -18,9 +17,8 @@ function item(over: Partial<WorkItem> = {}): WorkItem {
   return {
     id: "w", sessionId: "s", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1, url: null, title: null,
     branch: null, lifecycle: "active", prState: "OPEN", isDraft: false, ciState: "failure", failedChecks: ["b"],
-    reviewState: null, mergeable: "MERGEABLE", headSha: "h", headCommittedAt: 0, headObservedAt: 0,
-    codexState: "none", codexReviewedSha: null, ctoState: "none", ctoReviewedAt: null, ctoReviewedSha: null,
-    reviewBotState: "none", reviewBotAt: null, thermoGrade: null, thermoCycles: 0, greenlightState: "absent",
+    reviewState: null, mergeable: "MERGEABLE", headSha: "h",
+    thermoGrade: null, thermoCycles: 0, greenlightState: "absent",
     unresolvedComments: 0, operatorAckedAt: null, outstandingReviewerTags: [], tickets: [], source: "auto",
     createdAt: 0, updatedAt: 0, remoteUpdatedAt: null, retiredAt: null, lastPolledAt: 0, ...over,
   };
@@ -56,7 +54,7 @@ describe("checkGates order (design §13.5)", () => {
     expect(checkGates(RESULT, session(), IT, gd(new Store(":memory:"), { ownsSession: false }))).toEqual({ outcome: "blocked", gate: "not-my-host" });
   });
   test("gate 4 not-allowed", () => {
-    const c = { ...config(), actions: new Set<AutonomyDecision>(["request-codex"]) };
+    const c = { ...config(), actions: new Set<AutonomyDecision>(["thermo-regrade"]) };
     expect(checkGates(RESULT, session(), IT, gd(new Store(":memory:"), { config: c }))).toEqual({ outcome: "blocked", gate: "not-allowed" });
   });
   test("gate 6 session-planning", () => {
@@ -80,7 +78,7 @@ describe("checkGates order (design §13.5)", () => {
   });
   test("gate 10 global rate limit (>=12/hr)", () => {
     const s = new Store(":memory:");
-    for (let i = 0; i < 12; i++) s.recordAction({ action: "request-codex", dedupeKey: `request-codex:o/z#${i}:h`, status: "performed" });
+    for (let i = 0; i < 12; i++) s.recordAction({ action: "thermo-regrade", dedupeKey: `thermo-regrade:o/z#${i}:h`, status: "performed" });
     expect(checkGates(RESULT, session(), IT, gd(s))).toEqual({ outcome: "blocked", gate: "rate-global" });
   });
   test("gate 15 dry-run", () => {

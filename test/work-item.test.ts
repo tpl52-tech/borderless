@@ -2,7 +2,7 @@ import { test, expect, describe } from "bun:test";
 import { retirementDecision, parsePrRef, RETIRE_GRACE_MS } from "../src/daemon/monitors/work-item.ts";
 import { Store } from "../src/daemon/store.ts";
 import {
-  splitRepo, prListArgs, prDetailArgs, mergeArgs, commentArgs, requestReviewerArgs,
+  splitRepo, prListArgs, prDetailArgs, mergeArgs,
 } from "../src/daemon/github.ts";
 import type { WorkItem } from "../src/shared/types.ts";
 
@@ -10,9 +10,8 @@ function wi(over: Partial<WorkItem>): WorkItem {
   return {
     id: "w", sessionId: "s", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1, url: null,
     title: null, branch: null, lifecycle: "active", prState: "OPEN", isDraft: false, ciState: null,
-    failedChecks: [], reviewState: null, mergeable: null, headSha: null, headCommittedAt: null,
-    headObservedAt: null, codexState: null, codexReviewedSha: null, ctoState: null, ctoReviewedAt: null,
-    ctoReviewedSha: null, reviewBotState: null, reviewBotAt: null, thermoGrade: null, thermoCycles: 0,
+    failedChecks: [], reviewState: null, mergeable: null, headSha: null,
+    thermoGrade: null, thermoCycles: 0,
     greenlightState: "absent", unresolvedComments: 0, operatorAckedAt: null, outstandingReviewerTags: [],
     tickets: [], source: "auto", createdAt: 0, updatedAt: 0, remoteUpdatedAt: null, retiredAt: null,
     lastPolledAt: 0, ...over,
@@ -43,7 +42,7 @@ describe("parsePrRef (design §12.2)", () => {
 });
 
 describe("work_items store (design §6)", () => {
-  test("upsert inserts then updates; head_observed_at moves only when head_sha changes", async () => {
+  test("upsert inserts then updates the same row; lifecycle retire hides it", () => {
     const s = new Store(":memory:");
     const task = s.createTask({ name: "t" });
     const sess = s.createSession({ taskId: task.id, tool: "claude", location: "local", cwd: "/x" });
@@ -51,19 +50,13 @@ describe("work_items store (design §6)", () => {
     const a = s.upsertWorkItem({ sessionId: sess.id, kind: "pr", externalKey: "o/r#1", number: 1, headSha: "abc1234xyz", ciState: "pending" });
     expect(a.number).toBe(1);
     expect(a.ciState).toBe("pending");
-    const firstObserved = a.headObservedAt;
-    expect(firstObserved).not.toBeNull();
 
-    await Bun.sleep(3);
     const b = s.upsertWorkItem({ sessionId: sess.id, kind: "pr", externalKey: "o/r#1", headSha: "abc1234xyz", ciState: "success" });
+    expect(b.id).toBe(a.id); // same row
     expect(b.ciState).toBe("success");
-    expect(b.headObservedAt).toBe(firstObserved!); // same head -> unchanged
-
-    const c = s.upsertWorkItem({ sessionId: sess.id, kind: "pr", externalKey: "o/r#1", headSha: "NEWsha9999" });
-    expect(c.headObservedAt).not.toBe(firstObserved!); // new head -> moved
 
     expect(s.listWorkItemsBySession(sess.id).length).toBe(1);
-    s.setWorkItemLifecycle(c.id, "retired", Date.now());
+    s.setWorkItemLifecycle(b.id, "retired", Date.now());
     expect(s.listWorkItemsBySession(sess.id).length).toBe(0);
     expect(s.listWorkItemsBySession(sess.id, true).length).toBe(1);
   });
@@ -91,9 +84,7 @@ describe("github command builders (design §12.3, §12.5)", () => {
     expect(detail).toContain("graphql");
     expect(detail).toContain("owner=o"); expect(detail).toContain("name=r"); expect(detail).toContain("number=5");
   });
-  test("action builders", () => {
+  test("mergeArgs", () => {
     expect(mergeArgs("o/r", 3)).toContain("--squash");
-    expect(commentArgs("o/r", 3, "hi")).toContain("hi");
-    expect(requestReviewerArgs("o/r", 3, "rev")).toContain("--add-reviewer");
   });
 });

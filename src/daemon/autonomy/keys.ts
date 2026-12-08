@@ -9,7 +9,7 @@ import type { AutonomyDecision, WorkItem } from "../../shared/types.ts";
 /** The state-suffixed nudge key: red->green->red is a NEW event (design §13.5). */
 export function nudgeKey(item: WorkItem): string {
   const failed = [...item.failedChecks].sort().join("|");
-  return `nudge:${item.externalKey}:${item.ciState}:${item.ctoState}:${item.unresolvedComments}:${item.mergeable}:${failed}`;
+  return `nudge:${item.externalKey}:${item.ciState}:${item.unresolvedComments}:${item.mergeable}:${failed}`;
 }
 
 export function dedupeKey(action: AutonomyDecision, item: WorkItem): string {
@@ -17,15 +17,7 @@ export function dedupeKey(action: AutonomyDecision, item: WorkItem): string {
   switch (action) {
     case "nudge-agent":
       return nudgeKey(item);
-    case "cto-followups":
-      return `cto-followups:${pr}:${item.ctoReviewedAt ?? "?"}`; // approvedAt
-    case "review-bot-followups":
-      return `review-bot-followups:${pr}:${item.reviewBotAt ?? "?"}`; // NOT head sha — the agent pushes
-    case "cto-review-followups":
-      return `cto-review-followups:${pr}:${item.ctoReviewedAt ?? "?"}`; // reviewedAt
-    case "cto-review-delay-nudge":
-      return `cto-review-delay-nudge:${pr}:${item.headSha ?? "?"}`;
     default:
-      return `${action}:${pr}:${item.headSha ?? "?"}`; // request-codex / request-cto / thermo-regrade
+      return `${action}:${pr}:${item.headSha ?? "?"}`; // thermo-regrade
   }
 }

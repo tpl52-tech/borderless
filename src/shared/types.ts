@@ -110,17 +110,7 @@ export type WorkItemSource = "auto" | "manual" | "transfer";
 
 export type CiState = "success" | "pending" | "failure";
 export type GreenlightState = "absent" | "converged" | "failing";
-export type CodexReviewState = "none" | "requested" | "approved" | "reviewed";
-export type ReviewBotState = "none" | "reviewed" | "approved";
 export type ThermoGrade = "A" | "B" | "C" | "D" | "F";
-export type CtoState =
-  | "none"
-  | "requested"
-  | "approved"
-  | "stale-approval"
-  | "changes-requested"
-  | "commented-after-approval"
-  | "reviewed";
 
 /**
  * A PR or ticket a session carries (design §6 `work_items`).
@@ -147,17 +137,6 @@ export interface WorkItem {
   mergeable: string | null; // GitHub's MERGEABLE | CONFLICTING | UNKNOWN
 
   headSha: string | null;
-  headCommittedAt: EpochMs | null;
-  /** first time WE saw this head — anchors the delayed CTO nudge. */
-  headObservedAt: EpochMs | null;
-
-  codexState: CodexReviewState | null;
-  codexReviewedSha: string | null;
-  ctoState: CtoState | null;
-  ctoReviewedAt: EpochMs | null;
-  ctoReviewedSha: string | null;
-  reviewBotState: ReviewBotState | null;
-  reviewBotAt: EpochMs | null;
 
   /** nullable; null = never graded = blocker. */
   thermoGrade: ThermoGrade | null;
@@ -221,13 +200,7 @@ export interface Alert {
 export type AutonomyDecision =
   | "none"
   | "nudge-agent"
-  | "request-codex"
-  | "request-cto"
-  | "cto-review-delay-nudge"
-  | "cto-followups"
   | "thermo-regrade"
-  | "review-bot-followups"
-  | "cto-review-followups"
   | "alert-human";
 
 /**

@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { startAutonomy } from "../src/daemon/autonomy/index.ts";
 import { nudgeKey } from "../src/daemon/autonomy/keys.ts";
 import { Store } from "../src/daemon/store.ts";
-import { defaultOperatorConfig } from "../src/shared/config.ts";
 import type { StatusTracker } from "../src/daemon/monitors/status.ts";
 import type { NudgeDelivery } from "../src/daemon/nudge/index.ts";
 
@@ -21,7 +20,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const wi = store.upsertWorkItem({
       sessionId: session.id, kind: "pr", externalKey: "o/r#1", number: 1, repo: "o/r",
       prState: "OPEN", ciState: "failure", failedChecks: ["build"], mergeable: "MERGEABLE",
-      headSha: "h", codexState: "none", ctoState: "none",
+      headSha: "h",
     });
 
     const tracker = { status: () => "done" } as unknown as StatusTracker; // idle agent
@@ -31,7 +30,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const engine = startAutonomy({
       store, tracker, nudge,
       config: { enabled: true, actions: new Set(["nudge-agent"]), dryRun: false, always: true, sessions: null, locations: null },
-      operatorConfig: defaultOperatorConfig(), home,
+      home,
       emit: () => {},
     });
     await engine.tickNow();
@@ -50,7 +49,6 @@ describe("autonomy loop end to end (design §13)", () => {
     const wi = store.upsertWorkItem({
       sessionId: session.id, kind: "pr", externalKey: "o/r#1", number: 1, repo: "o/r",
       prState: "OPEN", ciState: "failure", failedChecks: ["build"], mergeable: "MERGEABLE", headSha: "h",
-      codexState: "none", ctoState: "none",
     });
     const tracker = { status: () => "done" } as unknown as StatusTracker;
     const enq: unknown[] = [];
@@ -59,7 +57,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const engine = startAutonomy({
       store, tracker, nudge,
       config: { enabled: true, actions: new Set(["nudge-agent"]), dryRun: true, always: true, sessions: null, locations: null },
-      operatorConfig: defaultOperatorConfig(), home, emit: () => {},
+      home, emit: () => {},
     });
     await engine.tickNow();
     engine.stop();

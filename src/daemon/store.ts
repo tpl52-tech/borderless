@@ -549,17 +549,11 @@ export class Store extends SweepJobStore {
   }
 
   /**
-   * Insert or update a work item, keyed by UNIQUE(session_id, external_key). Sets head_observed_at the
-   * first time a new head_sha is seen (anchors the delayed CTO nudge, §6). Returns the row.
+   * Insert or update a work item, keyed by UNIQUE(session_id, external_key). Returns the row.
    */
   upsertWorkItem(input: { sessionId: string; kind: WorkItemKind; externalKey: string } & Partial<WorkItem>): WorkItem {
     const now = Date.now();
     const existing = this.getWorkItem(input.sessionId, input.externalKey);
-
-    let headObservedAt = existing?.headObservedAt ?? null;
-    if (input.headSha !== undefined && (!existing || existing.headSha !== input.headSha)) {
-      headObservedAt = now;
-    }
 
     if (!existing) {
       this.db.run(
@@ -573,13 +567,13 @@ export class Store extends SweepJobStore {
     }
 
     const id = (existing?.id) ?? (this.getWorkItem(input.sessionId, input.externalKey)!.id);
-    this.applyWorkItemUpdate(id, input, headObservedAt, now);
+    this.applyWorkItemUpdate(id, input, now);
     return this.getWorkItemById(id)!;
   }
 
-  private applyWorkItemUpdate(id: string, input: Partial<WorkItem>, headObservedAt: number | null, now: number): void {
-    const sets: string[] = ["updated_at = ?", "last_polled_at = ?", "head_observed_at = ?"];
-    const vals: unknown[] = [now, now, headObservedAt];
+  private applyWorkItemUpdate(id: string, input: Partial<WorkItem>, now: number): void {
+    const sets: string[] = ["updated_at = ?", "last_polled_at = ?"];
+    const vals: unknown[] = [now, now];
     for (const [key, spec] of Object.entries(WI_MAP)) {
       const v = (input as Record<string, unknown>)[key];
       if (v === undefined) continue;
@@ -886,10 +880,7 @@ const WI_MAP: Record<string, { col: string; json?: boolean; bool?: boolean }> = 
   branch: { col: "branch" }, lifecycle: { col: "lifecycle" }, prState: { col: "pr_state" },
   isDraft: { col: "is_draft", bool: true }, ciState: { col: "ci_state" },
   failedChecks: { col: "failed_checks", json: true }, reviewState: { col: "review_state" },
-  mergeable: { col: "mergeable" }, headSha: { col: "head_sha" }, headCommittedAt: { col: "head_committed_at" },
-  codexState: { col: "codex_state" }, codexReviewedSha: { col: "codex_reviewed_sha" },
-  ctoState: { col: "cto_state" }, ctoReviewedAt: { col: "cto_reviewed_at" }, ctoReviewedSha: { col: "cto_reviewed_sha" },
-  reviewBotState: { col: "review_bot_state" }, reviewBotAt: { col: "review_bot_at" },
+  mergeable: { col: "mergeable" }, headSha: { col: "head_sha" },
   thermoGrade: { col: "thermo_grade" }, thermoCycles: { col: "thermo_cycles" },
   greenlightState: { col: "greenlight_state" }, unresolvedComments: { col: "unresolved_comments" },
   operatorAckedAt: { col: "operator_acked_at" },
@@ -908,10 +899,8 @@ function rowToWorkItem(r: Row): WorkItem {
     repo: r.repo, number: r.number, url: r.url, title: r.title, branch: r.branch,
     lifecycle: r.lifecycle as WorkItemLifecycle, prState: r.pr_state, isDraft: b(r.is_draft),
     ciState: r.ci_state, failedChecks: parseJsonArr(r.failed_checks), reviewState: r.review_state,
-    mergeable: r.mergeable, headSha: r.head_sha, headCommittedAt: r.head_committed_at,
-    headObservedAt: r.head_observed_at, codexState: r.codex_state, codexReviewedSha: r.codex_reviewed_sha,
-    ctoState: r.cto_state, ctoReviewedAt: r.cto_reviewed_at, ctoReviewedSha: r.cto_reviewed_sha,
-    reviewBotState: r.review_bot_state, reviewBotAt: r.review_bot_at, thermoGrade: r.thermo_grade,
+    mergeable: r.mergeable, headSha: r.head_sha,
+    thermoGrade: r.thermo_grade,
     thermoCycles: r.thermo_cycles, greenlightState: r.greenlight_state,
     unresolvedComments: r.unresolved_comments, operatorAckedAt: r.operator_acked_at,
     outstandingReviewerTags: parseJsonArr(r.outstanding_reviewer_tags), tickets: parseJsonArr(r.tickets),

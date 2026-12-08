@@ -36,17 +36,6 @@ export interface OperatorIdentity {
 export interface TeamConfig {
   repo?: string;
   defaultRemoteCwd?: string;
-  /** identity a review is requested from. */
-  ctoLogin?: string;
-  /** identity @-mentioned to bump the reviewer queue. */
-  ctoBotLogin?: string;
-  /**
-   * set of identities whose reviews count as the CTO's. A helper adds the suffix-less alias
-   * for every `X[bot]` entry (a GitHub App's GraphQL login omits `[bot]`; REST includes it).
-   */
-  ctoLogins?: string[];
-  ctoRepo?: string;
-  ctoHostMatch?: string;
   linearWorkspace?: string;
   /** which `ABC-123` tokens are real tickets (so UTF-8 / HTTP-404 aren't mistaken for them). */
   linearTeamKeys?: string[];
@@ -58,7 +47,6 @@ export interface BuiltinDefaults {
   autonomyStartHour: number; // 9
   autonomyEndHour: number; // 21
   worktreeReapDays: number; // 7
-  ctoReviewDelayNudgeMinutes: number; // 15
 }
 
 export const BUILTIN_DEFAULTS: BuiltinDefaults = {
@@ -66,7 +54,6 @@ export const BUILTIN_DEFAULTS: BuiltinDefaults = {
   autonomyStartHour: 9,
   autonomyEndHour: 21,
   worktreeReapDays: 7,
-  ctoReviewDelayNudgeMinutes: 15,
 };
 
 /** The fully-resolved config the daemon runs on. */
@@ -131,8 +118,6 @@ export interface OperatorConfigLite {
   linearTeamKeys?: string[];
   /** Linear personal API key for the issue sync (secret; lives only in the 0600 operator config). */
   linearApiKey?: string;
-  ctoLogin?: string;
-  ctoBotLogin?: string;
   operatorLogin?: string;
   alertSlackId?: string;
   defaultProfileId?: string;
@@ -215,8 +200,6 @@ export function loadOperatorConfig(home = stateHome()): OperatorConfigLite {
     linearWorkspace: typeof raw.linearWorkspace === "string" ? raw.linearWorkspace : undefined,
     linearTeamKeys: Array.isArray(raw.linearTeamKeys) ? raw.linearTeamKeys : undefined,
     linearApiKey: typeof raw.linearApiKey === "string" ? raw.linearApiKey : undefined,
-    ctoLogin: typeof raw.ctoLogin === "string" ? raw.ctoLogin : undefined,
-    ctoBotLogin: typeof raw.ctoBotLogin === "string" ? raw.ctoBotLogin : undefined,
     operatorLogin: typeof raw.operatorLogin === "string" ? raw.operatorLogin : undefined,
     alertSlackId: typeof raw.alertSlackId === "string" ? raw.alertSlackId : undefined,
     defaultProfileId: typeof raw.defaultProfileId === "string" ? raw.defaultProfileId : undefined,

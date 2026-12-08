@@ -14,7 +14,7 @@
 import type { Store } from "../store.ts";
 import type { SessionManager } from "../session-manager.ts";
 import type { OperatorConfigLite } from "../../shared/config.ts";
-import { selectProfile, profileIdFromRepo, DEFAULT_REVIEW_POLICY, type Profile } from "../../shared/profile.ts";
+import { selectProfile, profileIdFromRepo, type Profile } from "../../shared/profile.ts";
 import { currentBranch } from "../worktree.ts";
 import { listPrsForBranch, fetchPr, type BranchPr } from "../github.ts";
 import { deriveStates, type DeriveConfig } from "../pr-derive.ts";
@@ -80,15 +80,11 @@ export function startWorkItemMonitor(deps: WorkItemMonitorDeps): WorkItemMonitor
     const repo = config.repo ?? "";
     return {
       id: repo ? profileIdFromRepo(repo) : "legacy", repo, defaultBranch: "main",
-      ticketProvider: "linear", ctoLogin: config.ctoLogin, ctoBotLogin: config.ctoBotLogin,
-      linearTeamKeys: config.linearTeamKeys, reviewPolicy: { ...DEFAULT_REVIEW_POLICY },
+      ticketProvider: "linear", linearTeamKeys: config.linearTeamKeys,
     };
   };
 
-  const deriveConfigFor = (profile: Profile): DeriveConfig => ({
-    ctoLogins: profile.ctoLogins ?? (profile.ctoLogin ? [profile.ctoLogin] : []),
-    codexBotLogin: "codex", // §22 parametrize
-    reviewBotLogin: "github-actions",
+  const deriveConfigFor = (): DeriveConfig => ({
     greenlightSubstring: "greenlight",
     ciIgnore: [],
     operatorLogin: config.operatorLogin,
@@ -101,7 +97,7 @@ export function startWorkItemMonitor(deps: WorkItemMonitorDeps): WorkItemMonitor
     const repo = profile.repo || config.repo;
     if (!repo) return; // no repo -> no PR monitoring
 
-    const derive = deriveConfigFor(profile);
+    const derive = deriveConfigFor();
     let changed = false;
     const fetched = new Set<number>(); // avoid double-fetching a PR seen via both branch + tracked
 

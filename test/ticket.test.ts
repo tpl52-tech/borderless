@@ -1,6 +1,5 @@
 import { test, expect, describe } from "bun:test";
 import { extractTickets, isBareTicket, ticketUrl, expandTicketSeed } from "../src/shared/ticket.ts";
-import { DEFAULT_REVIEW_POLICY } from "../src/shared/profile.ts";
 
 const KEYS = ["HOS", "ENG"];
 
@@ -34,33 +33,17 @@ describe("ticketUrl", () => {
 });
 
 describe("expandTicketSeed (design §7.3)", () => {
-  test("claude/linear seed carries all four elements + reviewer tail", () => {
-    const seed = expandTicketSeed("hos-12", "claude", {
-      provider: "linear", reviewPolicy: DEFAULT_REVIEW_POLICY, ctoLogin: "reviewer",
-    });
+  test("claude/linear seed carries all four elements and drives to green CI", () => {
+    const seed = expandTicketSeed("hos-12", "claude", { provider: "linear" });
     expect(seed).toContain("HOS-12");
     expect(seed).toContain("Linear MCP");
     expect(seed).toContain("BLOCKED by");
     expect(seed).toContain("THERMO GRADE: <A-F>");
-    expect(seed).toContain("approved by reviewer");
+    expect(seed).toContain("green CI");
   });
 
   test("github provider reads via gh issue view", () => {
-    const seed = expandTicketSeed("GH-9", "codex", {
-      provider: "github", reviewPolicy: DEFAULT_REVIEW_POLICY, ctoLogin: "reviewer",
-    });
+    const seed = expandTicketSeed("GH-9", "codex", { provider: "github" });
     expect(seed).toContain("gh issue view GH-9");
-  });
-
-  test("reviewer tail follows the review policy", () => {
-    const codexOnly = expandTicketSeed("HOS-1", "claude", {
-      provider: "linear", reviewPolicy: { ...DEFAULT_REVIEW_POLICY, cto: false },
-    });
-    expect(codexOnly).toContain("approved by the code review bot");
-
-    const none = expandTicketSeed("HOS-1", "claude", {
-      provider: "linear", reviewPolicy: { codex: false, cto: false, reviewBot: false, ctoFollowups: false },
-    });
-    expect(none).toContain("all required reviews satisfied");
   });
 });

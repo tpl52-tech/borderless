@@ -8,7 +8,7 @@ function item(over: Partial<WorkItem> = {}): WorkItem {
   return {
     id: "w", sessionId: "s", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1, url: "u", title: "t",
     branch: "b", lifecycle: "active", prState: "OPEN", isDraft: false, ciState: "success", failedChecks: [],
-    reviewState: null, mergeable: "MERGEABLE", headSha: HEAD,
+    mergeable: "MERGEABLE", headSha: HEAD,
     thermoGrade: "A", thermoCycles: 0, greenlightState: "converged",
     unresolvedComments: 0, operatorAckedAt: null, outstandingReviewerTags: [], tickets: [], source: "auto",
     createdAt: 0, updatedAt: 0, remoteUpdatedAt: 0, retiredAt: null, lastPolledAt: 0, ...over,

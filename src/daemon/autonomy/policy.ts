@@ -18,12 +18,8 @@ import type { AutonomyDecision, WorkItem, Session } from "../../shared/types.ts"
 import { dedupeKey } from "./keys.ts";
 
 export const THRESHOLDS = {
-  monitorTaskEvidenceMs: 20 * 60 * 1000,
-  prLinkEvidenceMs: 10 * 60 * 1000,
-  idleEvidenceMs: 5 * 60 * 1000,
   waitingSustainedMs: 3 * 60 * 1000,
   stallMs: 45 * 60 * 1000,
-  followupRetryBackoffMs: 20 * 60 * 1000, // == the actuator cooldown
   thermoCycleCap: 3,
 } as const;
 
@@ -52,8 +48,6 @@ export interface PolicyInputs {
   changes: FieldChanges;
   /** transition-stamped "bad state entered at" clock for stalled (fixes the §21 updatedAt gap). */
   badStateSince: number | null;
-  /** the newest focus evidence is at/after the change clock (evidence-postdates-change gate, §13.4). */
-  evidencePostdatesChange?: boolean;
 }
 
 export interface PolicyResult {
@@ -115,7 +109,6 @@ export function decide(inputs: PolicyInputs): PolicyResult {
       }
       return none("agent is handling this PR");
     }
-    if (inputs.evidencePostdatesChange) return none("focus evidence postdates the change");
     // (activity.state === "unknown" is already handled by rule 0's early return.)
     return { decision: "nudge-agent", dedupeKey: key("nudge-agent"), reason: "fault, agent idle", message: faultMessage(item, changes) };
   }

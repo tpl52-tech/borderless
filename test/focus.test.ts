@@ -10,7 +10,7 @@ function item(over: Partial<WorkItem> = {}): WorkItem {
   return {
     id: "w1", sessionId: "s1", kind: "pr", externalKey: "o/r#1", repo: "o/r", number: 1,
     url: "u", title: "t", branch: "b", lifecycle: "active", prState: "OPEN", isDraft: false,
-    ciState: "success", failedChecks: [], reviewState: null, mergeable: "MERGEABLE",
+    ciState: "success", failedChecks: [], mergeable: "MERGEABLE",
     headSha: HEAD, thermoGrade: "A", thermoCycles: 1,
     greenlightState: "converged", unresolvedComments: 0, operatorAckedAt: null,
     outstandingReviewerTags: [], tickets: [], source: "auto", createdAt: 0, updatedAt: 0,

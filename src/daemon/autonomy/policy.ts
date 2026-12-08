@@ -126,8 +126,9 @@ export function decide(inputs: PolicyInputs): PolicyResult {
     return { decision: "alert-human", dedupeKey: `needs-input:${item.externalKey}:${activity.statusSince}`, reason: "agent blocked on a question" };
   }
 
-  // Rule 5.5 — thermo regrade (CI green but the graded self-review hasn't reached A; the pre-merge
-  // quality gate — it runs before ready-to-merge so grade A is reached first, cap at thermoCycleCap).
+  // Rule 5.5: thermo regrade (CI green but the graded self-review has not reached A). This is the
+  // pre-merge quality gate: it runs before ready-to-merge so grade A is reached first, capped at
+  // thermoCycleCap.
   if (item.ciState === "success" && item.thermoGrade !== "A" && item.thermoCycles < THRESHOLDS.thermoCycleCap) {
     const last = item.thermoCycles >= THRESHOLDS.thermoCycleCap - 1 ? " This is the LAST pass." : "";
     return { decision: "thermo-regrade", dedupeKey: key("thermo-regrade"), reason: "CI green but grade != A",

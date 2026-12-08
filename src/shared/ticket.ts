@@ -8,7 +8,6 @@
  */
 
 import type { Tool, TicketProvider } from "./types.ts";
-import type { ReviewPolicy } from "./profile.ts";
 
 const TOKEN = /\b([A-Za-z]{2,6})-(\d{1,6})\b/g;
 const BARE = /^([A-Za-z]{2,6})-(\d{1,6})$/;
@@ -47,9 +46,6 @@ export function ticketUrl(ticket: string, workspaceSlug: string): string {
 
 export interface SeedExpansionContext {
   provider: TicketProvider;
-  reviewPolicy: ReviewPolicy;
-  ctoLogin?: string;
-  codexBotLogin?: string;
 }
 
 /** How each tool reads a ticket (design §7.3 element 1). */
@@ -68,18 +64,10 @@ function readInstruction(tool: Tool, provider: TicketProvider, ticket: string): 
   }
 }
 
-/** The reviewer tail, rewritten to match the profile's review policy (design §7.3). */
-function approvalTail(ctx: SeedExpansionContext): string {
-  if (ctx.reviewPolicy.cto && ctx.ctoLogin) return `approved by ${ctx.ctoLogin}`;
-  if (ctx.reviewPolicy.codex) return `approved by the code review bot`;
-  return `all required reviews satisfied`;
-}
-
 /**
  * Expand a bare ticket into the per-tool workflow prompt (design §7.3). Semantic elements:
  * (1) read the ticket; (2) blocked check; (3) implement + graded self-review to grade A (<=3 cycles),
- * open the PR, post a line `THERMO GRADE: <A-F>`; (4) drive to green CI and to approval by the
- * configured reviewers.
+ * open the PR, post a line `THERMO GRADE: <A-F>`; (4) drive to green CI.
  */
 export function expandTicketSeed(ticket: string, tool: Tool, ctx: SeedExpansionContext): string {
   const T = ticket.toUpperCase();
@@ -96,6 +84,6 @@ export function expandTicketSeed(ticket: string, tool: Tool, ctx: SeedExpansionC
     `3. Implement it. Then run a graded self-review cycle until grade A, at most three cycles. Open the`,
     `   PR and post a comment containing, on its own line, \`THERMO GRADE: <A-F>\` (this is the only`,
     `   surface the supervisor can read a grade from).`,
-    `4. Drive the PR to green CI and to ${approvalTail(ctx)}.`,
+    `4. Drive the PR to green CI.`,
   ].join("\n");
 }

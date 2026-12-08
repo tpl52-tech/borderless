@@ -9,20 +9,6 @@
 import { join } from "node:path";
 import type { TicketProvider } from "./types.ts";
 
-export interface ReviewPolicy {
-  codex: boolean;
-  cto: boolean;
-  reviewBot: boolean;
-  ctoFollowups: boolean;
-}
-
-export const DEFAULT_REVIEW_POLICY: ReviewPolicy = {
-  codex: true,
-  cto: true,
-  reviewBot: true,
-  ctoFollowups: true,
-};
-
 export interface Profile {
   id: string;
   repo: string;
@@ -33,12 +19,6 @@ export interface Profile {
   githubIssuePrefix?: string; // GH profiles
   linearWorkspace?: string;
   linearTeamKeys?: string[];
-  ctoLogin?: string;
-  ctoBotLogin?: string;
-  ctoLogins?: string[];
-  ctoRepo?: string;
-  ctoHostMatch?: string;
-  reviewPolicy: ReviewPolicy;
 }
 
 /** Derive a profile id from a repo slug (design §4.3). */
@@ -47,8 +27,8 @@ export function profileIdFromRepo(repo: string): string {
 }
 
 /**
- * Normalize raw profiles: fill ids from the repo slug, apply review-policy + defaultBranch +
- * ticketProvider defaults, reserve `legacy`, and throw on duplicate ids (design §4.3).
+ * Normalize raw profiles: fill ids from the repo slug, apply defaultBranch + ticketProvider
+ * defaults, reserve `legacy`, and throw on duplicate ids (design §4.3).
  */
 export function normalizeProfiles(raw: Partial<Profile>[] | undefined): Profile[] {
   if (!raw) return [];
@@ -71,12 +51,6 @@ export function normalizeProfiles(raw: Partial<Profile>[] | undefined): Profile[
       githubIssuePrefix: p.githubIssuePrefix,
       linearWorkspace: p.linearWorkspace,
       linearTeamKeys: p.linearTeamKeys,
-      ctoLogin: p.ctoLogin,
-      ctoBotLogin: p.ctoBotLogin,
-      ctoLogins: p.ctoLogins,
-      ctoRepo: p.ctoRepo,
-      ctoHostMatch: p.ctoHostMatch,
-      reviewPolicy: { ...DEFAULT_REVIEW_POLICY, ...(p.reviewPolicy ?? {}) },
     });
   }
   return out;

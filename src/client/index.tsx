@@ -16,8 +16,7 @@ import { type DaemonClient } from "./daemon-client.ts";
 import { ensureDaemon, navDirection, openUrl, runSurface, type SurfaceAction } from "./runtime.ts";
 import { statusStyle, taskRollupStatus } from "../shared/status.ts";
 import { classifyWorkItem, type WorkItemFocus } from "../shared/focus.ts";
-import { DEFAULT_REVIEW_POLICY } from "../shared/profile.ts";
-import type { Task, Session, SessionStatus, WorkItem, CodexReviewState, CtoState, AutonomyAction } from "../shared/types.ts";
+import type { Task, Session, SessionStatus, WorkItem, AutonomyAction } from "../shared/types.ts";
 
 type SessionView = Session & { status: SessionStatus };
 interface AutonomyState { enabled: boolean; dryRun: boolean; killed: boolean; window: string }
@@ -46,14 +45,6 @@ function buildRows(snap: Snapshot): Row[] {
 }
 
 const EMPTY: Snapshot = { tasks: [], sessions: [], workItems: [] };
-
-const CODEX_GLYPH: Record<CodexReviewState, string> = {
-  approved: "✓", reviewed: "◐", requested: "…", none: "—",
-};
-const CTO_GLYPH: Record<CtoState, string> = {
-  approved: "✓", "stale-approval": "✓~", "changes-requested": "✗", "commented-after-approval": "✓!",
-  reviewed: "◐", requested: "…", none: "—",
-};
 
 function TaskRow({ row, selected }: { row: Extract<Row, { kind: "task" }>; selected: boolean }) {
   const marker = selected ? "› " : "  ";
@@ -106,9 +97,6 @@ function PrRow({ item, selected }: { item: WorkItem; selected: boolean }) {
       {item.mergeable === "CONFLICTING" ? <Text color="red"> conflicts</Text> : null}
       {"  "}<CiCell item={item} />
       {item.unresolvedComments > 0 ? <Text color="yellow">  {item.unresolvedComments} unresolved</Text> : null}
-      {item.codexState ? <Text dimColor>  codex {CODEX_GLYPH[item.codexState]}</Text> : null}
-      {item.ctoState ? <Text dimColor>  cto {CTO_GLYPH[item.ctoState]}</Text> : null}
-      {item.reviewBotState === "reviewed" ? <Text color="yellow">  rev ◐</Text> : null}
     </Text>
   );
 }
@@ -117,7 +105,6 @@ function PrRow({ item, selected }: { item: WorkItem; selected: boolean }) {
 const FOCUS_SECTIONS: Array<[label: string, color: string, focuses: WorkItemFocus[]]> = [
   ["READY TO MERGE", "green", ["final-ready", "ready-to-merge"]],
   ["NEEDS ATTENTION", "red", ["needs-attention"]],
-  ["WAITING REVIEW", "yellow", ["waiting-review"]],
   ["IN PROGRESS", "gray", ["in-progress"]],
 ];
 
@@ -125,7 +112,7 @@ function FocusView({ snap, now }: { snap: Snapshot; now: number }) {
   const byFocus = new Map<WorkItemFocus, WorkItem[]>();
   for (const item of snap.workItems) {
     if (item.kind !== "pr") continue;
-    const f = classifyWorkItem(item, now, DEFAULT_REVIEW_POLICY);
+    const f = classifyWorkItem(item, now);
     const list = byFocus.get(f) ?? [];
     list.push(item);
     byFocus.set(f, list);

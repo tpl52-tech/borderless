@@ -21,7 +21,7 @@ describe("autonomy loop end to end (design §13)", () => {
     const wi = store.upsertWorkItem({
       sessionId: session.id, kind: "pr", externalKey: "o/r#1", number: 1, repo: "o/r",
       prState: "OPEN", ciState: "failure", failedChecks: ["build"], mergeable: "MERGEABLE",
-      headSha: "h", codexState: "none", ctoState: "none",
+      headSha: "h",
     });
 
     const tracker = { status: () => "done" } as unknown as StatusTracker; // idle agent
@@ -50,7 +50,6 @@ describe("autonomy loop end to end (design §13)", () => {
     const wi = store.upsertWorkItem({
       sessionId: session.id, kind: "pr", externalKey: "o/r#1", number: 1, repo: "o/r",
       prState: "OPEN", ciState: "failure", failedChecks: ["build"], mergeable: "MERGEABLE", headSha: "h",
-      codexState: "none", ctoState: "none",
     });
     const tracker = { status: () => "done" } as unknown as StatusTracker;
     const enq: unknown[] = [];

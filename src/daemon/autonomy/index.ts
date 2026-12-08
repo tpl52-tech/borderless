@@ -14,7 +14,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { decide, type PolicyInputs, type FieldChanges, type AgentActivity } from "./policy.ts";
 import { createActuator, type Actuator } from "./actuator.ts";
-import { dedupeKey } from "./keys.ts";
 import { type AutonomyConfig } from "./config.ts";
 import type { Store } from "../store.ts";
 import type { StatusTracker } from "../monitors/status.ts";
@@ -22,9 +21,9 @@ import type { NudgeDelivery } from "../nudge/index.ts";
 import { paths } from "../../shared/paths.ts";
 import { BUILTIN_DEFAULTS, type OperatorConfigLite } from "../../shared/config.ts";
 import { actingAllowed, parseExtensionDeadline, type WindowConfig } from "../../shared/autonomy-window.ts";
-import { selectProfile, DEFAULT_REVIEW_POLICY, type ReviewPolicy } from "../../shared/profile.ts";
+import { selectProfile } from "../../shared/profile.ts";
 import { badStanding } from "../../shared/focus.ts";
-import type { WorkItem, SessionStatus, AutonomyDecision, AlertKind } from "../../shared/types.ts";
+import type { WorkItem, SessionStatus, AlertKind } from "../../shared/types.ts";
 
 /** Derive the alert kind from an alert-human dedupe-key prefix (design §15.1). */
 function alertKind(dedupeKey: string): AlertKind {
@@ -58,7 +57,7 @@ export interface AutonomyDeps {
   now?: () => number;
 }
 
-interface PrevState { ci: string | null; cto: string | null; unresolved: number; mergeable: string | null; ctoReviewedAt: number | null; badStateSince: number | null; }
+interface PrevState { ci: string | null; unresolved: number; mergeable: string | null; badStateSince: number | null; }
 
 export function startAutonomy(deps: AutonomyDeps): AutonomyEngine {
   const now = deps.now ?? Date.now;
@@ -91,30 +90,15 @@ export function startAutonomy(deps: AutonomyDeps): AutonomyEngine {
     };
   };
 
-  const reviewPolicyFor = (profileId: string): ReviewPolicy =>
-    selectProfile(deps.operatorConfig.profiles, { explicitId: profileId })?.reviewPolicy ?? DEFAULT_REVIEW_POLICY;
-
   const isBad = (item: WorkItem): boolean =>
     (item.ciState === "failure" && item.failedChecks.length > 0) ||
-    item.ctoState === "changes-requested" || item.ctoState === "commented-after-approval" ||
     item.mergeable === "CONFLICTING" || item.unresolvedComments > 0;
 
   const changesFor = (item: WorkItem, before: PrevState | undefined): FieldChanges => ({
     ciToFailure: item.ciState === "failure" && before?.ci !== "failure",
-    ctoToChanges: item.ctoState === "changes-requested" && before?.cto !== "changes-requested",
-    ctoToCommentedAfterApproval: item.ctoState === "commented-after-approval" && before?.cto !== "commented-after-approval",
-    newCtoReviewTimestamp: item.ctoReviewedAt != null && item.ctoReviewedAt !== (before?.ctoReviewedAt ?? null) &&
-      (item.ctoState === "reviewed" || item.ctoState === "changes-requested"),
     unresolvedRising: item.unresolvedComments > (before?.unresolved ?? 0),
     mergeableToConflicting: item.mergeable === "CONFLICTING" && before?.mergeable !== "CONFLICTING",
   });
-
-  const handedOver = (action: AutonomyDecision, item: WorkItem): boolean => {
-    const a = deps.store.getAction(dedupeKey(action, item));
-    return !!a && (a.status === "performed" || a.status === "queued");
-  };
-  const attemptedRecently = (item: WorkItem) => (action: AutonomyDecision): boolean =>
-    deps.store.countActed(now() - 20 * 60_000, { action, externalKey: item.externalKey }) > 0;
 
   const runItem = async (item: WorkItem): Promise<void> => {
     const session = deps.store.getSession(item.sessionId);
@@ -124,22 +108,14 @@ export function startAutonomy(deps: AutonomyDeps): AutonomyEngine {
     const bad = isBad(item);
     const badStateSince = bad ? (before?.badStateSince ?? now()) : null;
     prev.set(item.externalKey, {
-      ci: item.ciState, cto: item.ctoState, unresolved: item.unresolvedComments,
-      mergeable: item.mergeable, ctoReviewedAt: item.ctoReviewedAt, badStateSince,
+      ci: item.ciState, unresolved: item.unresolvedComments,
+      mergeable: item.mergeable, badStateSince,
     });
 
     const inputs: PolicyInputs = {
-      now: now(), item, session, reviewPolicy: reviewPolicyFor(session.profileId),
+      now: now(), item, session,
       activity: activityFor(session.id, session.tool),
       changes: changesFor(item, before),
-      handover: {
-        reviewBotHandedOver: handedOver("review-bot-followups", item),
-        ctoReviewHandedOver: handedOver("cto-review-followups", item),
-        ctoFollowupSwept: handedOver("cto-followups", item),
-        attemptedRecently: attemptedRecently(item),
-      },
-      ctoLogin: deps.operatorConfig.ctoLogin,
-      ctoReviewDelayNudgeMinutes: BUILTIN_DEFAULTS.ctoReviewDelayNudgeMinutes,
       badStateSince,
     };
 
@@ -159,7 +135,6 @@ export function startAutonomy(deps: AutonomyDeps): AutonomyEngine {
       ?? deps.operatorConfig.repo ?? item.repo ?? undefined;
     await actuator.act(result, {
       item, session, repo: repo ?? undefined,
-      ctoLogin: deps.operatorConfig.ctoLogin, ctoBotLogin: deps.operatorConfig.ctoBotLogin,
       ownsSession: !deps.config.locations || deps.config.locations.has(session.location),
       killed: killed(),
       withinWindowNow: actingAllowed(now(), windowCfg, extension()),

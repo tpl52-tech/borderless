@@ -4,22 +4,13 @@
  * A lookup failure is never "empty" (a wrong PR number must not read as review-clean) — that guard is
  * the caller's; this function assumes it was handed a real PR object.
  *
- * The org-specific vocabulary (CTO identities, the codex bot login + trigger phrase, the
- * code-quality-review heading, the greenlight check name, ignored checks) is parametrized via
- * {@link DeriveConfig} (design §22). Two derivations that need the audit log — the code-quality
- * "approved" state and the CTO cross-identity request disambiguation — are left to autonomy (step 7);
- * here they resolve to their pre-handover values.
+ * The org-specific vocabulary (the greenlight check name, ignored checks, the operator login) is
+ * parametrized via {@link DeriveConfig} (design §22).
  */
 
-import { prefixEq } from "../shared/focus.ts";
-import type {
-  CiState, GreenlightState, CodexReviewState, ReviewBotState, CtoState, ThermoGrade,
-} from "../shared/types.ts";
+import type { CiState, GreenlightState, ThermoGrade } from "../shared/types.ts";
 
 export interface DeriveConfig {
-  ctoLogins: string[];
-  codexBotLogin: string; // e.g. "codex"
-  reviewBotLogin: string; // e.g. "github-actions"
   greenlightSubstring: string; // e.g. "greenlight"
   ciIgnore: string[]; // additional ignored check-name substrings
   operatorLogin?: string;
@@ -37,13 +28,6 @@ export interface DerivedPr {
   ciState: CiState;
   failedChecks: string[];
   greenlightState: GreenlightState;
-  codexState: CodexReviewState;
-  codexReviewedSha: string | null;
-  ctoState: CtoState;
-  ctoReviewedAt: number | null;
-  ctoReviewedSha: string | null;
-  reviewBotState: ReviewBotState;
-  reviewBotAt: number | null;
   thermoGrade: ThermoGrade | null;
   thermoCycles: number;
   unresolvedComments: number;
@@ -126,130 +110,27 @@ export function deriveUnresolved(pr: Any): number {
   return nodes(pr.reviewThreads).filter((t) => t.isResolved === false).length;
 }
 
-// --- codex review bot -------------------------------------------------------
-
-const CODEX_ASK = /^\s*>?\s*@[A-Za-z0-9-]*codex[A-Za-z0-9-]*\s+review\b/im;
-const REVIEWED_COMMIT = /Reviewed commit:\s*([0-9a-f]{7,40})/i;
-
-export function deriveCodex(comments: Any[], head: string | null, cfg: DeriveConfig): {
-  codexState: CodexReviewState; codexReviewedSha: string | null;
-} {
-  const isCodex = (login: unknown) => lc(login) === cfg.codexBotLogin.toLowerCase();
-  let askAt: number | null = null;
-  let answerAt: number | null = null;
-  let newestCodexBody = "";
-  let stampedSha: string | null = null;
-
-  for (const c of comments) {
-    const at = ts(c.createdAt ?? c.submittedAt);
-    if (isCodex(c.author?.login)) {
-      if (at != null && (answerAt == null || at >= answerAt)) {
-        answerAt = at;
-        newestCodexBody = String(c.body ?? "");
-        stampedSha = REVIEWED_COMMIT.exec(newestCodexBody)?.[1] ?? stampedSha;
-      }
-    } else if (CODEX_ASK.test(String(c.body ?? ""))) {
-      if (at != null && (askAt == null || at >= askAt)) askAt = at;
-    }
-  }
-
-  if (askAt == null && answerAt == null) return { codexState: "none", codexReviewedSha: null };
-
-  const codexCoversHead = !!stampedSha && !!head && prefixEq(head, stampedSha);
-  if (askAt != null && (answerAt == null || askAt > answerAt) && !codexCoversHead) {
-    return { codexState: "requested", codexReviewedSha: stampedSha };
-  }
-  const approved = /didn't find any major issues/i.test(newestCodexBody) && codexCoversHead;
-  return { codexState: approved ? "approved" : "reviewed", codexReviewedSha: stampedSha };
-}
-
-// --- CTO state --------------------------------------------------------------
-
-export function deriveCto(pr: Any, head: string | null, cfg: DeriveConfig): {
-  ctoState: CtoState; ctoReviewedAt: number | null; ctoReviewedSha: string | null;
-} {
-  const ctoSet = new Set(cfg.ctoLogins.map((l) => l.toLowerCase()));
-  const isCto = (login: unknown) => ctoSet.has(lc(login));
-  const reviews = nodes(pr.reviews)
-    .filter((r) => isCto(r.author?.login) && r.state !== "PENDING")
-    .sort((a, b) => (ts(a.submittedAt) ?? 0) - (ts(b.submittedAt) ?? 0));
-  const pendingRequest = nodes(pr.reviewRequests)
-    .some((rr) => isCto(rr.requestedReviewer?.login));
-
-  if (reviews.length === 0) {
-    return { ctoState: pendingRequest ? "requested" : "none", ctoReviewedAt: null, ctoReviewedSha: null };
-  }
-
-  const newest = reviews[reviews.length - 1]!;
-  const sha = newest.commit?.oid ?? null;
-  const at = ts(newest.submittedAt);
-  const everApproved = reviews.some((r) => r.state === "APPROVED");
-
-  switch (newest.state) {
-    case "APPROVED": {
-      const covers = (!!sha && !!head && prefixEq(head, sha)) ||
-        (at != null && pr.__headCommittedAt != null && at >= pr.__headCommittedAt);
-      // A fresh re-review request from the CTO after approval reads as `requested`.
-      if (pendingRequest) return { ctoState: "requested", ctoReviewedAt: at, ctoReviewedSha: sha };
-      return { ctoState: covers ? "approved" : "stale-approval", ctoReviewedAt: at, ctoReviewedSha: sha };
-    }
-    case "CHANGES_REQUESTED":
-      return { ctoState: "changes-requested", ctoReviewedAt: at, ctoReviewedSha: sha };
-    case "DISMISSED":
-      return { ctoState: "reviewed", ctoReviewedAt: null, ctoReviewedSha: null };
-    case "COMMENTED":
-      return {
-        ctoState: everApproved ? "commented-after-approval" : "reviewed",
-        ctoReviewedAt: at, ctoReviewedSha: sha,
-      };
-    default:
-      return { ctoState: "reviewed", ctoReviewedAt: at, ctoReviewedSha: sha };
-  }
-}
-
-// --- review bot (code quality) ---------------------------------------------
-
-export function deriveReviewBot(comments: Any[], cfg: DeriveConfig): {
-  reviewBotState: ReviewBotState; reviewBotAt: number | null;
-} {
-  let at: number | null = null;
-  for (const c of comments) {
-    if (lc(c.author?.login) !== cfg.reviewBotLogin.toLowerCase()) continue;
-    const firstLine = String(c.body ?? "").split("\n")[0] ?? "";
-    if (!/code quality review/i.test(firstLine)) continue;
-    const t = ts(c.createdAt ?? c.submittedAt);
-    if (t != null && (at == null || t > at)) at = t;
-  }
-  // "approved" (findings handed to the agent) is derived from the audit log by autonomy (step 7).
-  return { reviewBotState: at != null ? "reviewed" : "none", reviewBotAt: at };
-}
-
 // --- top-level --------------------------------------------------------------
 
 export function deriveStates(pr: Any, cfg: DeriveConfig): DerivedPr {
   const commit = nodes(pr.commits).at(-1)?.commit;
   const headSha = commit?.oid ?? null;
   const headCommittedAt = ts(commit?.committedDate);
-  (pr as Any).__headCommittedAt = headCommittedAt; // consumed by deriveCto's approval fallback
 
   const comments = nodes(pr.comments);
   const ci = deriveCi(pr, cfg);
-  const cto = deriveCto(pr, headSha, cfg);
   const thermo = deriveThermo(comments);
-  const codex = deriveCodex(comments, headSha, cfg);
-  const reviewBot = deriveReviewBot(comments, cfg);
 
-  const skip = new Set([cfg.codexBotLogin, cfg.reviewBotLogin, ...cfg.ctoLogins].map((l) => l.toLowerCase()));
   const outstanding = nodes(pr.reviewRequests)
     .map((rr) => String(rr.requestedReviewer?.login ?? ""))
-    .filter((l) => l && !skip.has(l.toLowerCase()));
+    .filter((l) => l);
 
   let ack: number | null = null;
   if (cfg.operatorLogin) {
     for (const c of comments) {
       if (lc(c.author?.login) !== cfg.operatorLogin.toLowerCase()) continue;
       const at = ts(c.createdAt);
-      if (at != null && (cto.ctoReviewedAt == null || at > cto.ctoReviewedAt) && (ack == null || at > ack)) ack = at;
+      if (at != null && (ack == null || at > ack)) ack = at;
     }
   }
 
@@ -264,9 +145,6 @@ export function deriveStates(pr: Any, cfg: DeriveConfig): DerivedPr {
     headCommittedAt,
     ...ci,
     greenlightState: deriveGreenlight(pr, cfg),
-    ...codex,
-    ...cto,
-    ...reviewBot,
     ...thermo,
     unresolvedComments: deriveUnresolved(pr),
     operatorAckedAt: ack,

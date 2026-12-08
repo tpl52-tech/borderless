@@ -16,8 +16,8 @@ describe("autonomy_actions store (design §6, §13.5)", () => {
 
   test("failed increments attempts; failedAttemptCount reflects it", () => {
     const s = new Store(":memory:");
-    s.recordAction({ action: "request-codex", dedupeKey: "f", status: "failed" });
-    s.recordAction({ action: "request-codex", dedupeKey: "f", status: "failed" });
+    s.recordAction({ action: "thermo-regrade", dedupeKey: "f", status: "failed" });
+    s.recordAction({ action: "thermo-regrade", dedupeKey: "f", status: "failed" });
     expect(s.getAction("f")!.attempts).toBe(2);
     expect(s.failedAttemptCount("f")).toBe(2);
   });
@@ -28,7 +28,7 @@ describe("autonomy_actions store (design §6, §13.5)", () => {
     const sess = s.createSession({ taskId: task.id, tool: "claude", location: "local", cwd: "/x" });
     const sid = sess.id;
     s.recordAction({ action: "nudge-agent", dedupeKey: "nudge:o/r#1:a", status: "performed", sessionId: sid });
-    s.recordAction({ action: "request-codex", dedupeKey: "request-codex:o/r#1:h", status: "queued", sessionId: sid });
+    s.recordAction({ action: "thermo-regrade", dedupeKey: "thermo-regrade:o/r#1:h", status: "queued", sessionId: sid });
     s.recordAction({ action: "nudge-agent", dedupeKey: "manual:x:1", status: "performed", sessionId: sid }); // manual excluded
     const now = Date.now();
     expect(s.countActed(now - 3_600_000)).toBe(2); // manual excluded

@@ -90,13 +90,6 @@ export const MIGRATIONS: string[] = [
     head_sha                 TEXT,
     head_committed_at        INTEGER,
     head_observed_at         INTEGER,                -- first time WE saw this head
-    codex_state              TEXT,
-    codex_reviewed_sha       TEXT,
-    cto_state                TEXT,
-    cto_reviewed_at          INTEGER,
-    cto_reviewed_sha         TEXT,
-    review_bot_state         TEXT,
-    review_bot_at            INTEGER,
     thermo_grade             TEXT,                   -- NULL = never graded = blocker
     thermo_cycles            INTEGER NOT NULL DEFAULT 0,
     greenlight_state         TEXT NOT NULL DEFAULT 'absent',
@@ -550,7 +543,7 @@ export class Store extends SweepJobStore {
 
   /**
    * Insert or update a work item, keyed by UNIQUE(session_id, external_key). Sets head_observed_at the
-   * first time a new head_sha is seen (anchors the delayed CTO nudge, §6). Returns the row.
+   * first time a new head_sha is seen (§6). Returns the row.
    */
   upsertWorkItem(input: { sessionId: string; kind: WorkItemKind; externalKey: string } & Partial<WorkItem>): WorkItem {
     const now = Date.now();
@@ -887,9 +880,6 @@ const WI_MAP: Record<string, { col: string; json?: boolean; bool?: boolean }> = 
   isDraft: { col: "is_draft", bool: true }, ciState: { col: "ci_state" },
   failedChecks: { col: "failed_checks", json: true }, reviewState: { col: "review_state" },
   mergeable: { col: "mergeable" }, headSha: { col: "head_sha" }, headCommittedAt: { col: "head_committed_at" },
-  codexState: { col: "codex_state" }, codexReviewedSha: { col: "codex_reviewed_sha" },
-  ctoState: { col: "cto_state" }, ctoReviewedAt: { col: "cto_reviewed_at" }, ctoReviewedSha: { col: "cto_reviewed_sha" },
-  reviewBotState: { col: "review_bot_state" }, reviewBotAt: { col: "review_bot_at" },
   thermoGrade: { col: "thermo_grade" }, thermoCycles: { col: "thermo_cycles" },
   greenlightState: { col: "greenlight_state" }, unresolvedComments: { col: "unresolved_comments" },
   operatorAckedAt: { col: "operator_acked_at" },
@@ -909,9 +899,7 @@ function rowToWorkItem(r: Row): WorkItem {
     lifecycle: r.lifecycle as WorkItemLifecycle, prState: r.pr_state, isDraft: b(r.is_draft),
     ciState: r.ci_state, failedChecks: parseJsonArr(r.failed_checks), reviewState: r.review_state,
     mergeable: r.mergeable, headSha: r.head_sha, headCommittedAt: r.head_committed_at,
-    headObservedAt: r.head_observed_at, codexState: r.codex_state, codexReviewedSha: r.codex_reviewed_sha,
-    ctoState: r.cto_state, ctoReviewedAt: r.cto_reviewed_at, ctoReviewedSha: r.cto_reviewed_sha,
-    reviewBotState: r.review_bot_state, reviewBotAt: r.review_bot_at, thermoGrade: r.thermo_grade,
+    headObservedAt: r.head_observed_at, thermoGrade: r.thermo_grade,
     thermoCycles: r.thermo_cycles, greenlightState: r.greenlight_state,
     unresolvedComments: r.unresolved_comments, operatorAckedAt: r.operator_acked_at,
     outstandingReviewerTags: parseJsonArr(r.outstanding_reviewer_tags), tickets: parseJsonArr(r.tickets),

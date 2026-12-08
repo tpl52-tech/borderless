@@ -16,7 +16,6 @@ query($owner:String!,$name:String!,$number:Int!){
     pullRequest(number:$number){
       number title url state isDraft mergedAt closedAt updatedAt headRefName body reviewDecision mergeable
       reviewRequests(first:10){ totalCount nodes{ requestedReviewer{ __typename ... on User{login} ... on Bot{login} } } }
-      reviews(last:30){ nodes{ author{login} state submittedAt commit{ oid } } }
       comments(last:30){ totalCount nodes{ author{login} body createdAt } }
       reviewThreads(first:50){ totalCount nodes{ isResolved } }
       commits(last:1){ nodes{ commit{ oid committedDate } } }
@@ -53,12 +52,12 @@ export function prDetailArgs(repo: string, number: number): string[] {
   ];
 }
 
-/** `gh` args to request a reviewer (design §12.5 cto-review). */
+/** `gh` args to request a reviewer (design §12.5). */
 export function requestReviewerArgs(repo: string, number: number, reviewer: string): string[] {
   return ["pr", "edit", String(number), "--repo", repo, "--add-reviewer", reviewer];
 }
 
-/** `gh` args to post a PR comment (codex-review trigger / bump-cto @-mention, design §12.5). */
+/** `gh` args to post a PR comment (design §12.5). */
 export function commentArgs(repo: string, number: number, body: string): string[] {
   return ["pr", "comment", String(number), "--repo", repo, "--body", body];
 }

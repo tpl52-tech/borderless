@@ -10,15 +10,13 @@ describe("parseAutonomyConfig (design §13.6)", () => {
     const c = parseAutonomyConfig({ AO_AUTONOMY: "1" });
     expect(c.enabled).toBe(true);
     expect([...c.actions].sort()).toEqual([...SAFE_ACTIONS].sort());
-    expect(c.actions.has("request-cto")).toBe(false);
     expect(c.actions.has("thermo-regrade")).toBe(false);
   });
   test("a comma list enables exactly those actions", () => {
-    const c = parseAutonomyConfig({ AO_AUTONOMY: "nudge-agent,request-cto,thermo-regrade" });
+    const c = parseAutonomyConfig({ AO_AUTONOMY: "nudge-agent,thermo-regrade" });
     expect(c.enabled).toBe(true);
-    expect(c.actions.has("request-cto")).toBe(true);
+    expect(c.actions.has("nudge-agent")).toBe(true);
     expect(c.actions.has("thermo-regrade")).toBe(true);
-    expect(c.actions.has("request-codex")).toBe(false);
   });
   test("dry-run, sessions and locations", () => {
     const c = parseAutonomyConfig({

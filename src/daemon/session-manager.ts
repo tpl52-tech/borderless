@@ -23,7 +23,7 @@ import { sessionDir, stateHome } from "../shared/paths.ts";
 import { buildSpawnSpec, DEFERRED_TOOL_GUIDANCE, type SpawnSpec } from "../shared/spawn-spec.ts";
 import { isBareTicket, extractTickets, expandTicketSeed } from "../shared/ticket.ts";
 import {
-  selectProfile, profileIdFromRepo, resolveCwd, DEFAULT_REVIEW_POLICY, type Profile,
+  selectProfile, profileIdFromRepo, resolveCwd, type Profile,
 } from "../shared/profile.ts";
 import { sshUserFromDest } from "../shared/remote.ts";
 import { applyTicketPlaceholder } from "../shared/settings.ts";
@@ -161,8 +161,6 @@ export function createSessionManager(
       id: params.profileId ?? (repo ? profileIdFromRepo(repo) : "legacy"),
       repo, defaultBranch: "main", ticketProvider: "linear",
       linearTeamKeys: config.linearTeamKeys, linearWorkspace: config.linearWorkspace,
-      ctoLogin: config.ctoLogin, ctoBotLogin: config.ctoBotLogin,
-      reviewPolicy: { ...DEFAULT_REVIEW_POLICY },
     };
   };
 
@@ -181,8 +179,7 @@ export function createSessionManager(
       seedIsTicket = true;
       const custom = ticketPromptFor(tool, config);
       seed = custom ? applyTicketPlaceholder(custom, ticket) : expandTicketSeed(ticket, tool, {
-        provider: profile.ticketProvider, reviewPolicy: profile.reviewPolicy,
-        ctoLogin: profile.ctoLogin, codexBotLogin: profile.ctoBotLogin,
+        provider: profile.ticketProvider,
       });
     }
 
